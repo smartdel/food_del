@@ -5,7 +5,7 @@ Object-Oriented Programming, Layered Architecture, and Design Patterns.
 
 ## Technologies
 
-- Java 8+
+- Java 25
 - Maven
 - JUnit 5
 - Mockito

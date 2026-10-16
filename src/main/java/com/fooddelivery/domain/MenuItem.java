@@ -16,7 +16,12 @@ public class MenuItem {
         this.price = price;
         this.available = available;
     }
-
+    private void valideprice(double price) {
+        if (!Double.isFinite(price) || price < 0) {
+            throw new IllegalArgumentException(
+                    "Price must be finite and non-negative");
+        }
+    }
     public Long getId() {
         return id;
     }

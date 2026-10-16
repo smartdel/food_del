@@ -40,4 +40,13 @@ public class Address {
     public String toString() {
         return street + ", " + city + ", " + zone;
     }
+
+    private String validateField(String value, String fieldName) {
+        if (value == null || value.trim().isEmpty()) {
+            throw new IllegalArgumentException(
+                    fieldName + " cannot be empty");
+        }
+
+        return value.trim();
+    }
 }
