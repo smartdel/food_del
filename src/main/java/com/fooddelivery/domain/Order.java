@@ -11,6 +11,7 @@ public class Order {
     private OrderStatus orderStatus;
     private Restaurant restaurant;
     private List<OrderItem> orderitems;
+    private Driver assignedDriver;
 
     public Order(long id, Customer customer, Restaurant restaurant) {
         if (customer == null || restaurant == null) {
@@ -62,6 +63,14 @@ public class Order {
         }
 
         return total;
+    }
+
+    public Driver getAssignedDriver() {
+        return assignedDriver;
+    }
+
+    public void setAssignedDriver(Driver assignedDriver) {
+        this.assignedDriver = assignedDriver;
     }
 
     public void placeOrder() {
