@@ -10,7 +10,8 @@ public class Payment {
     private PaymentStatus status;
     private LocalDateTime timestamp;
 
-    public Payment(Long id, Long orderId, double amount, String paymentMethod) {
+    public Payment(Long id, Long orderId, double amount, String paymentMethod)
+    {
         this.id = id;
         this.orderId = orderId;
         this.amount = amount;
@@ -19,13 +20,20 @@ public class Payment {
         this.timestamp = LocalDateTime.now();
     }
 
-    public Long getId() { return id; }
-    public Long getOrderId() { return orderId; }
-    public double getAmount() { return amount; }
-    public String getPaymentMethod() { return paymentMethod; }
+    public Long getId()
+    { return id; }
+    public Long getOrderId()
+    { return orderId; }
+    public double getAmount()
+    { return amount; }
+    public String getPaymentMethod()
+    { return paymentMethod; }
 
-    public PaymentStatus getStatus() { return status; }
-    public void setStatus(PaymentStatus status) { this.status = status; }
+    public PaymentStatus getStatus()
+    { return status; }
+    public void setStatus(PaymentStatus status)
+    { this.status = status; }
 
-    public LocalDateTime getTimestamp() { return timestamp; }
+    public LocalDateTime getTimestamp()
+    { return timestamp; }
 }

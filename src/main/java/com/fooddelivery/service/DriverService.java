@@ -5,37 +5,58 @@ import com.fooddelivery.domain.DriverStatus;
 import com.fooddelivery.domain.Order;
 import com.fooddelivery.strategy.DriverSelectionStrategy;
 import java.util.List;
+import com.fooddelivery.observer.OrderNotificationSubject;
 
-public class DriverService {
+public class DriverService
+{
 
     private DriverSelectionStrategy strategy;
+    private OrderNotificationSubject notificationSubject;
 
-
-    public DriverService(DriverSelectionStrategy strategy) {
-        if (strategy == null) {
+    public DriverService(DriverSelectionStrategy strategy)
+    {
+        if (strategy == null)
+        {
             throw new IllegalArgumentException("Strategy cannot be null");
         }
         this.strategy = strategy;
     }
 
+    public DriverService(DriverSelectionStrategy strategy, OrderNotificationSubject notificationSubject)
+    {
+        this(strategy);
+        this.notificationSubject = notificationSubject;
+    }
 
-    public void setStrategy(DriverSelectionStrategy strategy) {
-        if (strategy == null) {
+
+    public void setNotificationSubject(OrderNotificationSubject notificationSubject)
+    {
+        this.notificationSubject = notificationSubject;
+    }
+
+    public void setStrategy(DriverSelectionStrategy strategy)
+    {
+        if (strategy == null)
+        {
             throw new IllegalArgumentException("Strategy cannot be null");
         }
         this.strategy = strategy;
     }
 
-    public DriverSelectionStrategy getStrategy() {
+    public DriverSelectionStrategy getStrategy()
+    {
         return strategy;
     }
 
 
-    public Driver assignDriverToOrder(Order order, List<Driver> availableDrivers) {
-        if (order == null) {
+    public Driver assignDriverToOrder(Order order, List<Driver> availableDrivers)
+    {
+        if (order == null)
+        {
             throw new IllegalArgumentException("Order cannot be null");
         }
-        if (order.getRestaurant() == null) {
+        if (order.getRestaurant() == null)
+        {
             throw new IllegalArgumentException("Order must have a restaurant");
         }
 
@@ -43,12 +64,14 @@ public class DriverService {
         Driver selectedDriver = strategy.selectDriver(availableDrivers, order.getRestaurant());
 
 
-        if (selectedDriver == null) {
+        if (selectedDriver == null)
+        {
             throw new IllegalStateException("No available driver found for assignment");
         }
 
 
-        if (selectedDriver.getStatus() != DriverStatus.AVAILABLE) {
+        if (selectedDriver.getStatus() != DriverStatus.AVAILABLE)
+        {
             throw new IllegalStateException("Cannot assign a driver who is not available");
         }
 
@@ -57,6 +80,10 @@ public class DriverService {
 
 
         order.setAssignedDriver(selectedDriver);
+        if (notificationSubject != null)
+        {
+            notificationSubject.notifyObservers(order, "Driver assigned");
+        }
 
         return selectedDriver;
     }
