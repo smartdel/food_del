@@ -12,8 +12,10 @@ public class LoginService {
     private final ManagerRepository managerRepository;
 
     public LoginService(CustomerRepository customerRepository,
-                        ManagerRepository managerRepository) {
-        if (customerRepository == null || managerRepository == null) {
+                        ManagerRepository managerRepository)
+    {
+        if (customerRepository == null || managerRepository == null)
+        {
             throw new IllegalArgumentException("Repositories cannot be null");
         }
 
@@ -21,22 +23,24 @@ public class LoginService {
         this.managerRepository = managerRepository;
     }
 
-    public Customer loginCustomer(String email, String password) {
+    public Customer loginCustomer(String email, String password)
+    {
         Customer customer = customerRepository.findByEmail(email);
 
-        if (customer == null || password == null
-                || !customer.getPassword().equals(password)) {
+        if (customer == null || password == null || !customer.getPassword().equals(password))
+        {
             throw new IllegalArgumentException("Invalid email or password");
         }
 
         return customer;
     }
 
-    public Manager loginManager(String email, String password) {
+    public Manager loginManager(String email, String password)
+    {
         Manager manager = managerRepository.findByEmail(email);
 
-        if (manager == null || password == null
-                || !manager.getPassword().equals(password)) {
+        if (manager == null || password == null || !manager.getPassword().equals(password))
+        {
             throw new IllegalArgumentException("Invalid email or password");
         }
 

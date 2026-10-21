@@ -11,11 +11,13 @@ public class Order {
     private OrderStatus orderStatus;
     private Restaurant restaurant;
     private List<OrderItem> orderitems;
+    private Driver assignedDriver;
 
-    public Order(long id, Customer customer, Restaurant restaurant) {
-        if (customer == null || restaurant == null) {
-            throw new IllegalArgumentException(
-                    "Customer and restaurant cannot be null");
+    public Order(long id, Customer customer, Restaurant restaurant)
+    {
+        if (customer == null || restaurant == null)
+        {
+            throw new IllegalArgumentException("Customer and restaurant cannot be null");
         }
 
         this.id = id;
@@ -25,49 +27,68 @@ public class Order {
         this.orderitems = new ArrayList<>();
     }
 
-    public long getid() {
+    public long getid()
+    {
         return id;
     }
 
-    public Customer getCustomer() {
+    public Customer getCustomer()
+    {
         return customer;
     }
 
-    public Restaurant getRestaurant() {
+    public Restaurant getRestaurant()
+    {
         return restaurant;
     }
 
-    public OrderStatus getOrderStatus() {
+    public OrderStatus getOrderStatus()
+    {
         return orderStatus;
     }
 
-    public List<OrderItem> getOrderitems() {
+    public List<OrderItem> getOrderitems()
+    {
         return orderitems;
     }
 
-    public void addOrderItem(OrderItem item) {
-        if (item == null) {
-            throw new IllegalArgumentException(
-                    "Order item cannot be null");
+    public void addOrderItem(OrderItem item)
+    {
+        if (item == null)
+        {
+            throw new IllegalArgumentException("Order item cannot be null");
         }
 
         orderitems.add(item);
     }
 
-    public double getTotal() {
+    public double getTotal()
+    {
         double total = 0.0;
 
-        for (OrderItem item : orderitems) {
+        for (OrderItem item : orderitems)
+        {
             total += item.getSubtotal();
         }
 
         return total;
     }
 
-    public void placeOrder() {
-        if (orderitems.isEmpty()) {
-            throw new IllegalArgumentException(
-                    "Order cannot be empty");
+    public Driver getAssignedDriver()
+    {
+        return assignedDriver;
+    }
+
+    public void setAssignedDriver(Driver assignedDriver)
+    {
+        this.assignedDriver = assignedDriver;
+    }
+
+    public void placeOrder()
+    {
+        if (orderitems.isEmpty())
+        {
+            throw new IllegalArgumentException("Order cannot be empty");
         }
         Address address = customer.getAddress();
 
@@ -77,42 +98,50 @@ public class Order {
                 || address.getCity() == null
                 || address.getCity().trim().isEmpty()
                 || address.getZone() == null
-                || address.getZone().trim().isEmpty()) {
+                || address.getZone().trim().isEmpty())
+        {
             throw new IllegalArgumentException("Invalid delivery address");
         }
 
         if (restaurant.getDeliveryZone() == null
-                || !restaurant.getDeliveryZone().equalsIgnoreCase(address.getZone().trim())) {
+                || !restaurant.getDeliveryZone().equalsIgnoreCase(address.getZone().trim()))
+        {
             throw new IllegalArgumentException("Restaurant does not deliver to this zone");
         }
 
-        if (getTotal() < restaurant.getMinimumOrderValue()) {
+        if (getTotal() < restaurant.getMinimumOrderValue())
+        {
             throw new IllegalArgumentException("Order is below the minimum order value");
         }
 
-        for (OrderItem item : orderitems) {
-            if (!item.getMenuItem().isAvailable()) {
-                throw new IllegalArgumentException(
-                        "Cannot order an unavailable menu item");
+        for (OrderItem item : orderitems)
+        {
+            if (!item.getMenuItem().isAvailable())
+            {
+                throw new IllegalArgumentException("Cannot order an unavailable menu item");
             }
 
             if (!restaurant.getMenuItems()
-                    .contains(item.getMenuItem())) {
-                throw new IllegalArgumentException(
-                        "Menu item does not belong to this restaurant");
+                    .contains(item.getMenuItem()))
+            {
+                throw new IllegalArgumentException("Menu item does not belong to this restaurant");
             }
         }
-        if (!customer.getOrders().contains(this)) {
+        if (!customer.getOrders().contains(this))
+        {
             customer.addOrder(this);
         }
     }
 
-    public void cancelOrder() {
-        if (orderStatus == OrderStatus.PENDING) {
+    public void cancelOrder()
+    {
+        if (orderStatus == OrderStatus.PENDING)
+        {
             this.orderStatus = OrderStatus.CANCELLED;
-        } else {
-            throw new IllegalStateException(
-                    "Only pending orders can be cancelled");
+        }
+        else
+        {
+            throw new IllegalStateException("Only pending orders can be cancelled");
         }
     }
 }
