@@ -84,6 +84,10 @@ public class Order {
         this.assignedDriver = assignedDriver;
     }
 
+    public void setOrderStatus(OrderStatus orderStatus) {
+        this.orderStatus = orderStatus;
+    }
+
     public void placeOrder()
     {
         if (orderitems.isEmpty())
