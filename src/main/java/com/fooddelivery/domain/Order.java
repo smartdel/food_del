@@ -79,13 +79,77 @@ public class Order {
         return assignedDriver;
     }
 
+    private double deliveryFee = 0.0;
+    private double discount = 0.0;
+
+    public double getDeliveryFee()
+    {
+        return deliveryFee;
+    }
+
+    public void setDeliveryFee(double deliveryFee)
+    {
+        this.deliveryFee = deliveryFee;
+    }
+
+    public double getDiscount()
+    {
+        return discount;
+    }
+
+    public void setDiscount(double discount)
+    {
+        this.discount = discount;
+    }
+
+    public double getFinalTotal()
+    {
+        return getTotal() + deliveryFee - discount;
+    }
+
     public void setAssignedDriver(Driver assignedDriver)
     {
         this.assignedDriver = assignedDriver;
     }
 
-    public void setOrderStatus(OrderStatus orderStatus) {
+    public void setOrderStatus(OrderStatus orderStatus)
+    {
         this.orderStatus = orderStatus;
+    }
+
+    public void updateStatus(OrderStatus newStatus)
+    {
+        if (newStatus == null)
+        {
+            throw new IllegalArgumentException("New status cannot be null");
+        }
+
+        if (this.orderStatus == OrderStatus.DELIVERED)
+        {
+            throw new IllegalStateException("Delivered orders cannot be modified");
+        }
+
+        if (this.orderStatus == OrderStatus.CANCELLED)
+        {
+            throw new IllegalStateException("Cancelled orders cannot be modified");
+        }
+
+        boolean isValidTransition = switch (this.orderStatus)
+        {
+            case PENDING -> newStatus == OrderStatus.CONFIRMED || newStatus == OrderStatus.CANCELLED;
+            case CONFIRMED -> newStatus == OrderStatus.PREPARING;
+            case PREPARING -> newStatus == OrderStatus.READY;
+            case READY -> newStatus == OrderStatus.OUT_FOR_DELIVERY;
+            case OUT_FOR_DELIVERY -> newStatus == OrderStatus.DELIVERED;
+            default -> false;
+        };
+
+        if (!isValidTransition)
+        {
+            throw new IllegalStateException("Invalid status transition from " + this.orderStatus + " to " + newStatus);
+        }
+
+        this.orderStatus = newStatus;
     }
 
     public void placeOrder()
