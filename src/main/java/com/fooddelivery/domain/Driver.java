@@ -52,4 +52,9 @@ public class Driver {
     {
         return this.status == DriverStatus.AVAILABLE;
     }
+
+    public boolean canAcceptOrder(double distanceKm, int itemCount)
+    {
+        return true;
+    }
 }
