@@ -4,9 +4,10 @@ package com.fooddelivery.domain;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
-
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.util.List;
-
+import org.junit.jupiter.api.DisplayName;
 import static org.junit.jupiter.api.Assertions.*;
 
 class OrderTest {
@@ -242,5 +243,65 @@ class OrderTest {
                 IllegalStateException.class,
                 () -> order.cancelOrder()
         );
+    }
+
+    @Test
+    @DisplayName("US4.1 - Test valid order status transitions")
+    void testValidStatusTransitions() {
+
+        Address address = new Address("Main St", "Ramallah", "Downtown");
+        Customer customer = new Customer(1L, "Tala", "tala@test.com", "pass123", address);
+        Restaurant restaurant = new Restaurant(1L, "Burger House", true, "Downtown", 10.0, 31.9, 35.2);
+        Order order = new Order(101L, customer, restaurant);
+
+
+        assertEquals(OrderStatus.PENDING, order.getOrderStatus());
+
+
+        order.updateStatus(OrderStatus.CONFIRMED);
+        assertEquals(OrderStatus.CONFIRMED, order.getOrderStatus());
+
+        order.updateStatus(OrderStatus.PREPARING);
+        assertEquals(OrderStatus.PREPARING, order.getOrderStatus());
+
+        order.updateStatus(OrderStatus.READY);
+        assertEquals(OrderStatus.READY, order.getOrderStatus());
+
+        order.updateStatus(OrderStatus.OUT_FOR_DELIVERY);
+        assertEquals(OrderStatus.OUT_FOR_DELIVERY, order.getOrderStatus());
+
+        order.updateStatus(OrderStatus.DELIVERED);
+        assertEquals(OrderStatus.DELIVERED, order.getOrderStatus());
+    }
+
+    @Test
+    @DisplayName("US4.1 - Test invalid status transition is rejected")
+    void testInvalidStatusTransition() {
+        Address address = new Address("Main St", "Ramallah", "Downtown");
+        Customer customer = new Customer(1L, "Tala", "tala@test.com", "pass123", address);
+        Restaurant restaurant = new Restaurant(1L, "Burger House", true, "Downtown", 10.0, 31.9, 35.2);
+        Order order = new Order(101L, customer, restaurant);
+
+
+        assertThrows(IllegalStateException.class, () -> {
+            order.updateStatus(OrderStatus.DELIVERED);
+        });
+    }
+
+    @Test
+    @DisplayName("US4.1 - Test delivered order cannot be modified")
+    void testDeliveredOrderCannotBeModified() {
+        Address address = new Address("Main St", "Ramallah", "Downtown");
+        Customer customer = new Customer(1L, "Tala", "tala@test.com", "pass123", address);
+        Restaurant restaurant = new Restaurant(1L, "Burger House", true, "Downtown", 10.0, 31.9, 35.2);
+        Order order = new Order(101L, customer, restaurant);
+
+
+        order.setOrderStatus(OrderStatus.DELIVERED);
+
+
+        assertThrows(IllegalStateException.class, () -> {
+            order.updateStatus(OrderStatus.CANCELLED);
+        });
     }
 }
