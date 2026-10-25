@@ -1,0 +1,23 @@
+package com.fooddelivery.domain;
+
+public class CarDriver extends Driver {
+
+    private static final double MAX_DISTANCE_KM = 30.0;
+    private static final int MAX_ITEM_COUNT = 100;
+
+    public CarDriver(Long id, String name, String phoneNumber)
+    {
+        super(id, name, phoneNumber, "CAR");
+    }
+
+    public CarDriver(Long id, String name, String phoneNumber, double latitude, double longitude)
+    {
+        super(id, name, phoneNumber, "CAR", latitude, longitude);
+    }
+
+    @Override
+    public boolean canAcceptOrder(double distanceKm, int itemCount)
+    {
+        return distanceKm <= MAX_DISTANCE_KM && itemCount <= MAX_ITEM_COUNT;
+    }
+}

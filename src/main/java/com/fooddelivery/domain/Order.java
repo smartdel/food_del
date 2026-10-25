@@ -3,6 +3,7 @@ package com.fooddelivery.domain;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.fooddelivery.service.DateTimeService;
 
 public class Order {
 
@@ -104,7 +105,7 @@ public class Order {
 
     public double getFinalTotal()
     {
-        return getTotal() + deliveryFee - discount;
+        return getTotal() + deliveryFee + getTypeSpecificFee() - discount;
     }
 
     public void setAssignedDriver(Driver assignedDriver)
@@ -211,6 +212,15 @@ public class Order {
         {
             throw new IllegalStateException("Only pending orders can be cancelled");
         }
+    }
+    public double getTypeSpecificFee()
+    {
+        return 0.0;
+    }
+
+    public void validateTypeSpecificRules(DateTimeService dateTimeService)
+    {
+
     }
 }
 
