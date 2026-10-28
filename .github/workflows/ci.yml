@@ -15,7 +15,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0   # full history, needed by SonarCloud
+          fetch-depth: 0
 
       - name: Set up JDK 21
         uses: actions/setup-java@v4
@@ -34,7 +34,6 @@ jobs:
           name: jacoco-report
           path: target/site/jacoco
 
-      # Runs only after you add the SONAR_TOKEN secret (see steps below)
       - name: SonarCloud analysis
         if: ${{ env.SONAR_TOKEN != '' }}
         run: >

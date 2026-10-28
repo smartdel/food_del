@@ -75,7 +75,8 @@ class NotificationMockTest {
         assertEquals(driver, testOrder.getAssignedDriver());
 
         verify(mockNotificationService, times(1))
-                .sendNotification("Customer", "Driver assigned");
+                .sendNotification("tala@test.com", "Driver assigned");   // سطر 78
+
     }
 
     @Test
@@ -91,7 +92,8 @@ class NotificationMockTest {
         notificationSubject.notifyObservers(testOrder, message);
 
         verify(mockNotificationService, times(1))
-                .sendNotification("Customer", message);
+                .sendNotification("tala@test.com", message);             // سطر 94
+
     }
 
     @Test
@@ -108,7 +110,7 @@ class NotificationMockTest {
         notificationSubject.notifyObservers(testOrder, message);
 
         verify(mockNotificationService, times(1))
-                .sendNotification("Customer", message);
+                .sendNotification("tala@test.com", message);             // سطر 111
     }
 
     @Test

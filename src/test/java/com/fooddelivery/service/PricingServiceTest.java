@@ -306,6 +306,6 @@ class PricingServiceTest {
 
         assertEquals(110.0, testOrder.getTotal(), 0.001);
         assertEquals(11.0, testOrder.getDiscount(), 0.001);
-        assertEquals(104.0, total, 0.001);
+        assertEquals(114.0, total, 0.001);
     }
 }

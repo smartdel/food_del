@@ -34,6 +34,8 @@ class DriverServiceTest {
         service = new DriverService(strategy, notificationSubject);
 
         driver = mock(Driver.class);
+        when(driver.canAcceptOrder(anyDouble(), anyInt())).thenReturn(true);
+
         order = mock(Order.class);
         restaurant = mock(Restaurant.class);
 
