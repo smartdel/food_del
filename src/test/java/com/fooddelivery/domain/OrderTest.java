@@ -4,9 +4,10 @@ package com.fooddelivery.domain;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
-
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.util.List;
-
+import org.junit.jupiter.api.DisplayName;
 import static org.junit.jupiter.api.Assertions.*;
 
 class OrderTest {
@@ -204,18 +205,15 @@ class OrderTest {
         assertThrows(IllegalArgumentException.class, () -> order.placeOrder());
     }
 
+
     @Test
     void placeOrderRejectsInvalidDeliveryAddress() {
-        Address invalidAddress = new Address("", "Nablus", "Palestine");
-        customer.setAddress(invalidAddress);
-
-        order.addOrderItem(new OrderItem(burger, 2));
-
         assertThrows(
                 IllegalArgumentException.class,
-                () -> order.placeOrder()
+                () -> new Address("", "Nablus", "Palestine")
         );
     }
+
 
     @Test
     void placeOrderRecordsOrderInCustomerHistory() {
@@ -243,4 +241,273 @@ class OrderTest {
                 () -> order.cancelOrder()
         );
     }
+
+
+    @Test
+    @DisplayName("US4.1 - Delivered order cannot be modified")
+    void testDeliveredOrderCannotBeModified() {
+        order.updateStatus(OrderStatus.CONFIRMED);
+        order.updateStatus(OrderStatus.PREPARING);
+        order.updateStatus(OrderStatus.READY);
+        order.updateStatus(OrderStatus.OUT_FOR_DELIVERY);
+        order.updateStatus(OrderStatus.DELIVERED);
+
+        assertEquals(OrderStatus.DELIVERED, order.getOrderStatus());
+
+        assertThrows(
+                IllegalStateException.class,
+                () -> order.updateStatus(OrderStatus.CANCELLED));
+
+        assertEquals(OrderStatus.DELIVERED, order.getOrderStatus());
+    }
+
+    @Test
+    @DisplayName("US4.1 - Cancelled order cannot be modified")
+    void testCancelledOrderCannotBeModified() {
+        order.cancelOrder();
+
+        assertEquals(OrderStatus.CANCELLED, order.getOrderStatus());
+
+        assertThrows(
+                IllegalStateException.class,
+                () -> order.updateStatus(OrderStatus.CONFIRMED));
+
+        assertEquals(OrderStatus.CANCELLED, order.getOrderStatus());
+    }
+
+    @Test
+    @DisplayName("US4.1 - Null status is rejected")
+    void testNullStatusIsRejected() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> order.updateStatus(null));
+
+        assertEquals(OrderStatus.PENDING, order.getOrderStatus());
+    }
+
+    @Test
+    @DisplayName("US2.3 - Address rejects blank street")
+    void placeOrderRejectsBlankStreetAtAddressConstruction() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new Address("   ", "Nablus", "Palestine")
+        );
+    }
+
+    @Test
+    @DisplayName("US2.3 - Address rejects blank city")
+    void addressRejectsBlankCity() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new Address("Main Street", " ", "Palestine")
+        );
+    }
+
+    @Test
+    @DisplayName("US2.3 - Address rejects blank zone")
+    void addressRejectsBlankZone() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new Address("Main Street", "Nablus", "")
+        );
+    }
+
+    @Test
+    @DisplayName("US2.3 - Address rejects null fields")
+    void addressRejectsNullFields() {
+        assertAll(
+                () -> assertThrows(
+                        IllegalArgumentException.class,
+                        () -> new Address(null, "Nablus", "Palestine")),
+                () -> assertThrows(
+                        IllegalArgumentException.class,
+                        () -> new Address("Main Street", null, "Palestine")),
+                () -> assertThrows(
+                        IllegalArgumentException.class,
+                        () -> new Address("Main Street", "Nablus", null))
+        );
+    }
+
+    @Test
+    @DisplayName("US2.3 - Delivery zone comparison ignores case")
+    void placeOrderAcceptsMatchingZoneWithDifferentCase() {
+        customer.setAddress(
+                new Address("Main Street", "Nablus", "palestine"));
+
+        order.addOrderItem(new OrderItem(burger, 2));
+
+        assertDoesNotThrow(() -> order.placeOrder());
+    }
+
+    @Test
+    @DisplayName("US2.2 - Available menu item can be ordered")
+    void placeOrderAcceptsAvailableItemInRestaurantMenu() {
+        order.addOrderItem(new OrderItem(burger, 2));
+
+        assertDoesNotThrow(() -> order.placeOrder());
+        assertTrue(customer.getOrders().contains(order));
+    }
+
+    @Test
+    @DisplayName("US2.3 - Order exactly at minimum value is accepted")
+    void placeOrderAcceptsTotalEqualToMinimum() {
+        order.addOrderItem(new OrderItem(burger, 2));
+
+        assertEquals(10.0, order.getTotal(), 0.001);
+        assertDoesNotThrow(() -> order.placeOrder());
+    }
+
+    @Test
+    @DisplayName("US2.2 - Invalid item prevents order placement")
+    void unavailableItemPreventsOrderFromBeingRecorded() {
+        MenuItem unavailable = new MenuItem(
+                3L, "Pizza", "Unavailable pizza", 12.0, false);
+
+        restaurant.addMenuItem(unavailable);
+        order.addOrderItem(new OrderItem(unavailable, 1));
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> order.placeOrder());
+
+        assertFalse(customer.getOrders().contains(order));
+    }
+
+    @Test
+    @DisplayName("US4.1 - Every valid lifecycle transition succeeds")
+    void everyValidLifecycleTransitionSucceeds() {
+        assertDoesNotThrow(
+                () -> order.updateStatus(OrderStatus.CONFIRMED));
+        assertEquals(OrderStatus.CONFIRMED, order.getOrderStatus());
+
+        assertDoesNotThrow(
+                () -> order.updateStatus(OrderStatus.PREPARING));
+        assertEquals(OrderStatus.PREPARING, order.getOrderStatus());
+
+        assertDoesNotThrow(
+                () -> order.updateStatus(OrderStatus.READY));
+        assertEquals(OrderStatus.READY, order.getOrderStatus());
+
+        assertDoesNotThrow(
+                () -> order.updateStatus(OrderStatus.OUT_FOR_DELIVERY));
+        assertEquals(OrderStatus.OUT_FOR_DELIVERY, order.getOrderStatus());
+
+        assertDoesNotThrow(
+                () -> order.updateStatus(OrderStatus.DELIVERED));
+        assertEquals(OrderStatus.DELIVERED, order.getOrderStatus());
+    }
+
+    @Test
+    @DisplayName("US4.1 - Invalid transitions are rejected")
+    void invalidTransitionsAreRejected() {
+        assertThrows(
+                IllegalStateException.class,
+                () -> order.updateStatus(OrderStatus.PREPARING));
+
+        order.updateStatus(OrderStatus.CONFIRMED);
+
+        assertThrows(
+                IllegalStateException.class,
+                () -> order.updateStatus(OrderStatus.READY));
+
+        order.updateStatus(OrderStatus.PREPARING);
+
+        assertThrows(
+                IllegalStateException.class,
+                () -> order.updateStatus(OrderStatus.OUT_FOR_DELIVERY));
+
+        order.updateStatus(OrderStatus.READY);
+
+        assertThrows(
+                IllegalStateException.class,
+                () -> order.updateStatus(OrderStatus.DELIVERED));
+
+        order.updateStatus(OrderStatus.OUT_FOR_DELIVERY);
+
+        assertThrows(
+                IllegalStateException.class,
+                () -> order.updateStatus(OrderStatus.CONFIRMED));
+    }
+
+    @Test
+    @DisplayName("US4.1 - Pending order can be cancelled through status update")
+    void pendingOrderCanTransitionToCancelled() {
+        order.updateStatus(OrderStatus.CANCELLED);
+
+        assertEquals(OrderStatus.CANCELLED, order.getOrderStatus());
+    }
+
+    @Test
+    @DisplayName("US4.1 - Delivered order cannot change to any other status")
+    void deliveredOrderRejectsAllFurtherStatusChanges() {
+        order.updateStatus(OrderStatus.CONFIRMED);
+        order.updateStatus(OrderStatus.PREPARING);
+        order.updateStatus(OrderStatus.READY);
+        order.updateStatus(OrderStatus.OUT_FOR_DELIVERY);
+        order.updateStatus(OrderStatus.DELIVERED);
+
+        for (OrderStatus status : OrderStatus.values()) {
+            assertThrows(
+                    IllegalStateException.class,
+                    () -> order.updateStatus(status),
+                    "Expected rejection when delivered order changes to " + status);
+        }
+    }
+
+    @Test
+    @DisplayName("US4.1 - Cancelled order cannot change to any other status")
+    void cancelledOrderRejectsAllFurtherStatusChanges() {
+        order.cancelOrder();
+
+        for (OrderStatus status : OrderStatus.values()) {
+            assertThrows(
+                    IllegalStateException.class,
+                    () -> order.updateStatus(status),
+                    "Expected rejection when cancelled order changes to " + status);
+        }
+    }
+
+    @Test
+    @DisplayName("US2.4 - Only pending orders can be cancelled")
+    void confirmedOrderCannotBeCancelled() {
+        order.updateStatus(OrderStatus.CONFIRMED);
+
+        assertThrows(
+                IllegalStateException.class,
+                () -> order.cancelOrder());
+
+        assertEquals(OrderStatus.CONFIRMED, order.getOrderStatus());
+    }
+
+    @Test
+    void emptyOrderHasZeroSubtotal() {
+        assertEquals(0.0, order.getTotal(), 0.001);
+    }
+
+    @Test
+    void deliveryFeeAndDiscountAreStored() {
+        order.setDeliveryFee(5.0);
+        order.setDiscount(2.0);
+
+        assertEquals(5.0, order.getDeliveryFee(), 0.001);
+        assertEquals(2.0, order.getDiscount(), 0.001);
+    }
+
+    @Test
+    void finalTotalIncludesSubtotalDeliveryFeeAndTypeSpecificFee() {
+        order.addOrderItem(new OrderItem(burger, 2));
+        order.setDeliveryFee(5.0);
+        order.setDiscount(2.0);
+
+        assertEquals(13.0, order.getFinalTotal(), 0.001);
+    }
+
+    @Test
+    void finalTotalCanBeZero() {
+        order.setDeliveryFee(0.0);
+        order.setDiscount(0.0);
+
+        assertEquals(0.0, order.getFinalTotal(), 0.001);
+    }
+
 }

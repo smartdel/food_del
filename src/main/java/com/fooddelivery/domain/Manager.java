@@ -37,6 +37,7 @@ public class Manager {
     }
 
     public Long getId() {
+
         return id;
     }
 
@@ -45,10 +46,12 @@ public class Manager {
     }
 
     public String getEmail() {
+
         return email;
     }
 
     public String getPassword() {
+
         return password;
     }
 }

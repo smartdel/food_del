@@ -7,9 +7,9 @@ public class Address {
     private String zone;
 
     public Address(String street, String city, String zone) {
-        this.street = street;
-        this.city = city;
-        this.zone = zone;
+        this.street = validateField(street,"street");
+        this.city = validateField(city,"city");
+        this.zone = validateField(zone,"zone");
     }
 
     public String getStreet() {
@@ -17,7 +17,7 @@ public class Address {
     }
 
     public void setStreet(String street) {
-        this.street = street;
+        this.street = validateField(street,"street");
     }
 
     public String getCity() {
@@ -25,7 +25,8 @@ public class Address {
     }
 
     public void setCity(String city) {
-        this.city = city;
+        this.city = validateField(city, "City");
+
     }
 
     public String getZone() {
@@ -33,7 +34,8 @@ public class Address {
     }
 
     public void setZone(String zone) {
-        this.zone = zone;
+        this.zone = validateField(zone, "Zone");
+
     }
 
     @Override
