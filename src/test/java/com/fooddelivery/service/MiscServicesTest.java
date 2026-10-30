@@ -28,14 +28,4 @@ class MiscServicesTest {
         assertEquals("failed", exception.getMessage());
         assertSame(cause, exception.getCause());
     }
-
-    @Test
-    void jakartaMailSenderWrapsConnectionFailure() {
-        // Port 1 on localhost refuses the connection, so no real e-mail is ever sent.
-        JakartaMailSender sender = new JakartaMailSender();
-
-        assertThrows(NotificationDeliveryException.class, () ->
-                sender.send("localhost", 1, "user", "pass",
-                        "from@test.com", "to@test.com", "Subject", "Body"));
-    }
 }

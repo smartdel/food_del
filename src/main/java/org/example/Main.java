@@ -30,8 +30,8 @@ import com.fooddelivery.service.OrderStatusService;
 import com.fooddelivery.service.PaymentService;
 import com.fooddelivery.service.PricingService;
 import com.fooddelivery.service.RestaurantService;
-import com.fooddelivery.service.SmtpNotificationService;
-import com.fooddelivery.strategy.ExpressDeliveryPricingStrategy;
+import com.fooddelivery.service.EmailNotificationService;
+import com.fooddelivery.service.EmailService;
 import com.fooddelivery.strategy.FastestDriverStrategy;
 import com.fooddelivery.strategy.NearestDriverStrategy;
 import com.fooddelivery.strategy.NormalPricingStrategy;
@@ -109,7 +109,10 @@ public final class Main {
         khamees.addMenuItem(new MenuItem(3L, "Cola", "Cold drink", 4.0, true));
         khamees.addMenuItem(new MenuItem(4L, "Unavailable Special", "Currently unavailable", 25.0, false));
         restaurantRepository.add(khamees);
-        Restaurant coocivar = new Restaurant(1L, "coffee cookivar ", true, "Nablus", 5.0, 32.2211, 35.2544);
+        Restaurant coocivar = new Restaurant(
+                3L, "Coffee Cookivar", true, "Nablus",
+                5.0, 32.2211, 35.2544
+        );
         restaurantRepository.add(coocivar);
 
         Restaurant meramiya = new Restaurant(2L, "merameya Cafe", false, "Nablus", 0.0, 32.2230, 35.2500);
@@ -136,24 +139,22 @@ public final class Main {
     }
 
     private static NotificationService createNotificationService() {
-        SmtpNotificationService smtp = null;
-        if (Boolean.parseBoolean(System.getenv("FOODDELIVERY_ENABLE_EMAIL"))) {
-            try {
-                smtp = new SmtpNotificationService();
-                System.out.println("SMTP email notifications enabled.");
-            } catch (RuntimeException exception) {
-                System.out.println("Email is enabled but SMTP configuration is incomplete: " + exception.getMessage());
-                System.out.println("Notifications will be printed to the console only.");
-            }
+        NotificationService emailSender = null;
+        try {
+            // Gmail address + App Password are read from the .env file
+            emailSender = new EmailNotificationService(EmailService.fromDotenv());
+            System.out.println("Real e-mail notifications enabled (.env found).");
+        } catch (RuntimeException exception) {
+            System.out.println("E-mail disabled: " + exception.getMessage());
+            System.out.println("Notifications will be printed to the console only.");
         }
-        final SmtpNotificationService emailSender = smtp;
+        final NotificationService sender = emailSender;
         return (recipient, message) -> {
             System.out.println("[NOTIFICATION to " + recipient + "] " + message);
-            if (emailSender != null && recipient != null
+            if (sender != null && recipient != null
                     && recipient.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
                 try {
-                    emailSender.sendNotification(recipient, message);
-                    System.out.println("Email accepted by SMTP transport for " + recipient);
+                    sender.sendNotification(recipient, message);
                 } catch (RuntimeException exception) {
                     System.out.println("Email delivery failed for " + recipient + ": " + exception.getMessage());
                 }
