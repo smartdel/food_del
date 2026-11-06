@@ -23,15 +23,7 @@ import com.fooddelivery.observer.RestaurantObserver;
 import com.fooddelivery.repository.CustomerRepository;
 import com.fooddelivery.repository.ManagerRepository;
 import com.fooddelivery.repository.RestaurantRepository;
-import com.fooddelivery.service.DriverService;
-import com.fooddelivery.service.LoginService;
-import com.fooddelivery.service.NotificationService;
-import com.fooddelivery.service.OrderStatusService;
-import com.fooddelivery.service.PaymentService;
-import com.fooddelivery.service.PricingService;
-import com.fooddelivery.service.RestaurantService;
-import com.fooddelivery.service.EmailNotificationService;
-import com.fooddelivery.service.EmailService;
+import com.fooddelivery.service.*;
 import com.fooddelivery.strategy.FastestDriverStrategy;
 import com.fooddelivery.strategy.NearestDriverStrategy;
 import com.fooddelivery.strategy.NormalPricingStrategy;
@@ -44,6 +36,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 import java.util.concurrent.atomic.AtomicLong;
+import com.fooddelivery.service.SystemDateTimeService;
 
 
 public final class Main {
@@ -53,6 +46,7 @@ public final class Main {
     private static final List<Order> ALL_ORDERS = new ArrayList<>();
     private static final List<Payment> PAYMENTS = new ArrayList<>();
     private static final List<Driver> DRIVERS = new ArrayList<>();
+    private static DateTimeService dateTimeService;
 
     private static CustomerRepository customerRepository;
     private static ManagerRepository managerRepository;
@@ -97,6 +91,7 @@ public final class Main {
         customerRepository = new CustomerRepository();
         managerRepository = new ManagerRepository();
         restaurantRepository = new RestaurantRepository();
+        dateTimeService = new SystemDateTimeService();
 
         customerRepository.add(new Customer(1L, "Demo Customer", "frhjbr9@gmail.com",
                 "Customer123!", new Address("Main Street", "Nablus", "Nablus")));
@@ -141,7 +136,6 @@ public final class Main {
     private static NotificationService createNotificationService() {
         NotificationService emailSender = null;
         try {
-            // Gmail address + App Password are read from the .env file
             emailSender = new EmailNotificationService(EmailService.fromDotenv());
             System.out.println("Real e-mail notifications enabled (.env found).");
         } catch (RuntimeException exception) {
@@ -292,13 +286,7 @@ public final class Main {
         customer.getOrders().forEach(Main::printOrder);
     }
 
-    private static void cancelOrder(Customer customer) {
-        Order order = findCustomerOrder(customer, readLong("Order ID to cancel: "));
-        if (order == null) throw new IllegalArgumentException("Order not found for this customer.");
-        order.cancelOrder();
-        notifyCustomer(order, "Your order #" + order.getid() + " was cancelled.");
-        System.out.println("Order cancelled.");
-    }
+
 
     private static void payForOrder(Customer customer) {
         Order order = findCustomerOrder(customer, readLong("Order ID to pay: "));
@@ -308,9 +296,9 @@ public final class Main {
                 && payment.getStatus() == com.fooddelivery.domain.PaymentStatus.PAID)) {
             throw new IllegalStateException("This order has already been paid.");
         }
-        // ExpressOrder contributes its one-time express fee; pricing strategy handles distance pricing.
         Restaurant restaurant = order.getRestaurant();
-        LocalTime currentTime = LocalTime.now();
+        LocalTime currentTime =
+                dateTimeService.getCurrentDateTime().toLocalTime();
         boolean peakHour = restaurant.isPeakHourNow(currentTime);
         PricingService pricing = new PricingService(peakHour
                 ? new PeakHourPricingStrategy(restaurant.getPeakHourMultiplier())
@@ -536,5 +524,25 @@ public final class Main {
                 return value;
             } catch (NumberFormatException exception) { System.out.println("Enter a finite valid number."); }
         }
+    }
+    private static void cancelOrder(Customer customer) {
+
+        Order order = findCustomerOrder(
+                customer,
+                readLong("Order ID to cancel: ")
+        );
+
+        if (order == null) {
+            throw new IllegalArgumentException(
+                    "Order not found for this customer."
+            );
+        }
+
+        orderStatusService.updateOrderStatus(
+                order,
+                OrderStatus.CANCELLED
+        );
+
+        System.out.println("Order cancelled.");
     }
 }

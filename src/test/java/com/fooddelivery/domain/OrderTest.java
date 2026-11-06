@@ -45,7 +45,19 @@ class OrderTest {
 
         order = new Order(1L, customer, restaurant);
     }
+    @Test
+    @DisplayName("US2.3 - Reject orders when restaurant is closed")
+    void placeOrderRejectsClosedRestaurant()
+    {
+        restaurant.setOpen(false);
 
+        order.addOrderItem(new OrderItem(burger, 2));
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> order.placeOrder()
+        );
+    }
     @Test
     void getIdReturnsCorrectId() {
         assertEquals(1L, order.getid());

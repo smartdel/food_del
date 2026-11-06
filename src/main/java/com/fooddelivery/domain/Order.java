@@ -75,6 +75,7 @@ public class Order {
 
         return id;
     }
+
     /**
      * Returns the customer associated with this order.
      *
@@ -315,6 +316,12 @@ public class Order {
     public void placeOrder(DateTimeService dateTimeService)
     {
         validateTypeSpecificRules(dateTimeService);
+        if (!restaurant.isOpen())
+        {
+            throw new IllegalArgumentException(
+                    "Cannot place an order because the restaurant is closed"
+            );
+        }
 
         if (orderitems.isEmpty())
         {

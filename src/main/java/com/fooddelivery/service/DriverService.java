@@ -9,7 +9,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import com.fooddelivery.observer.OrderNotificationSubject;
-
+import com.fooddelivery.domain.Order;
+import com.fooddelivery.domain.OrderStatus;
 public class DriverService
 {
 
@@ -56,6 +57,18 @@ public class DriverService
         if (order == null) {
             throw new IllegalArgumentException("Order cannot be null");
         }
+
+        OrderStatus status = order.getOrderStatus();
+
+        if (status == OrderStatus.OUT_FOR_DELIVERY
+                || status == OrderStatus.DELIVERED
+                || status == OrderStatus.CANCELLED) {
+
+            throw new IllegalStateException(
+                    "Cannot assign a driver to an order with status: " + status
+            );
+        }
+
         if (order.getRestaurant() == null) {
             throw new IllegalArgumentException("Order must have a restaurant");
         }

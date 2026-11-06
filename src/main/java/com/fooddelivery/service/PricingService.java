@@ -2,6 +2,7 @@ package com.fooddelivery.service;
 
 import com.fooddelivery.domain.Order;
 import com.fooddelivery.strategy.PricingStrategy;
+import com.fooddelivery.strategy.PromotionalPricingStrategy;
 
 public class PricingService {
 
@@ -46,8 +47,17 @@ public class PricingService {
         if (!Double.isFinite(promotionPercent) || promotionPercent < 0.0 || promotionPercent > 100.0) {
             throw new IllegalArgumentException("Promotion percent must be between 0 and 100");
         }
-        double deliveryFee = pricingStrategy.calculateDeliveryFee(distanceInKm);
-        double discount = promotionEnabled ? order.getTotal() * (promotionPercent / 100.0) : 0.0;
+        double deliveryFee =
+                pricingStrategy.calculateDeliveryFee(distanceInKm);
+
+        double discount = 0.0;
+
+        if (promotionEnabled) {
+            PromotionalPricingStrategy promotionalStrategy =
+                    new PromotionalPricingStrategy(promotionPercent / 100.0);
+
+            discount = promotionalStrategy.calculateDiscount(order.getTotal());
+        }
 
         order.setDeliveryFee(deliveryFee);
         order.setDiscount(discount);
