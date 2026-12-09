@@ -6,7 +6,7 @@ import com.fooddelivery.domain.Restaurant;
 import com.fooddelivery.repository.RestaurantRepository;
 
 import java.util.List;
-import java.util.stream.Collectors;
+
 
 
 public class RestaurantService {
@@ -26,9 +26,8 @@ public class RestaurantService {
         return restaurantRepository.findAll()
                 .stream()
                 .filter(Restaurant::isOpen)
-                .collect(Collectors.toList());
+                .toList();
     }
-
 
     public List<MenuItem> getAvailableMenuItems(Long restaurantId) {
         Restaurant restaurant =

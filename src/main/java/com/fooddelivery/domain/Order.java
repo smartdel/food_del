@@ -20,11 +20,11 @@ public class Order {
     /**
      * The unique identifier of the order.
      */
-    private long id;
+    private final long id;
     /**
      * The customer who placed the order.
      */
-    private Customer customer;
+    private final Customer customer;
     /**
      * The current status of the order.
      */
@@ -32,11 +32,11 @@ public class Order {
     /**
      * The restaurant responsible for preparing the order.
      */
-    private Restaurant restaurant;
+    private  final Restaurant restaurant;
     /**
      * The list of items included in the order.
      */
-    private List<OrderItem> orderitems;
+    private final  List<OrderItem> orderitems;
     /**
      * The driver assigned to deliver the order.
      */

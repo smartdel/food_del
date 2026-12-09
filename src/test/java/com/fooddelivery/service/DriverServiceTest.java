@@ -267,4 +267,49 @@ class DriverServiceTest {
 
         verifyNoInteractions(notificationSubject);
     }
+    @Test
+    void assignDriverRejectsNullDriverList() {
+
+        when(strategy.selectDriver(
+                anyList(), eq(restaurant)))
+                .thenReturn(null);
+
+        assertThrows(
+                IllegalStateException.class,
+                () -> service.assignDriverToOrder(order, null)
+        );
+
+        verify(strategy).selectDriver(
+                eq(Collections.emptyList()), eq(restaurant));
+
+        verify(order, never()).setAssignedDriver(any());
+
+        verifyNoInteractions(notificationSubject);
+    }
+    @Test
+    void assignDriverRejectsIneligibleDriver() {
+
+        when(driver.getStatus())
+                .thenReturn(DriverStatus.AVAILABLE);
+
+        when(driver.canAcceptOrder(anyDouble(), anyInt()))
+                .thenReturn(false);
+
+        when(strategy.selectDriver(
+                anyList(), eq(restaurant)))
+                .thenReturn(driver);
+
+        assertThrows(
+                IllegalStateException.class,
+                () -> service.assignDriverToOrder(
+                        order, Collections.singletonList(driver))
+        );
+
+        verify(strategy).selectDriver(
+                eq(Collections.emptyList()), eq(restaurant));
+
+        verify(order, never()).setAssignedDriver(any());
+
+        verifyNoInteractions(notificationSubject);
+    }
 }

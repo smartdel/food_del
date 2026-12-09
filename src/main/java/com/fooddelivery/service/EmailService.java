@@ -17,7 +17,7 @@ public class EmailService {
 
     private static final String DEFAULT_HOST = "smtp.gmail.com";
     private static final int DEFAULT_PORT = 587;
-
+    private static final String SMTP_TIMEOUT_MS = "10000";
     private final String username;
     private final String password;
     private final String host;
@@ -54,9 +54,9 @@ public class EmailService {
         props.put("mail.smtp.starttls.enable", "true");
         props.put("mail.smtp.host", host);
         props.put("mail.smtp.port", Integer.toString(port));
-        props.put("mail.smtp.connectiontimeout", "10000");
-        props.put("mail.smtp.timeout", "10000");
-        props.put("mail.smtp.writetimeout", "10000");
+        props.put("mail.smtp.connectiontimeout", SMTP_TIMEOUT_MS);
+        props.put("mail.smtp.timeout", SMTP_TIMEOUT_MS);
+        props.put("mail.smtp.writetimeout", SMTP_TIMEOUT_MS);
 
         Session session = Session.getInstance(props, new Authenticator() {
             @Override

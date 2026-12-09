@@ -4,14 +4,14 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.stream.Collectors;
+
 
 public class Restaurant {
 
-    private Long id;
-    private String name;
+    private final Long id;
+    private final String name;
     private boolean open;
-    private List<MenuItem> menuItems;
+    private final List<MenuItem> menuItems;
     private String deliveryZone;
     private double minimumOrderValue;
     private double latitude;
@@ -66,7 +66,7 @@ public class Restaurant {
     public List<MenuItem> getAvailableMenuItems() {
         return menuItems.stream()
                 .filter(MenuItem::isAvailable)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     public String getDeliveryZone() { return deliveryZone; }

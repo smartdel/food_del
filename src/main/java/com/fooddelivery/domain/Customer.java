@@ -6,12 +6,12 @@ import java.util.List;
 
 public class Customer {
 
-    private Long id;
-    private String name;
-    private String email;
-    private String password;
+    private final Long id;
+    private final String name;
+    private final String email;
+    private final String password;
     private Address address;
-    private List<Order> orders;
+    private final List<Order> orders;
 
     public Customer(Long id, String name, String email, String password, Address address) {
         if (id == null || id <= 0) {
@@ -25,7 +25,8 @@ public class Customer {
         }
 
         if (email == null || email.trim().isEmpty()
-                || !email.trim().matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
+                || !email.trim().matches("^[^\\s@]++@[^\\s@][^\\s@.]*+\\.[^\\s@]++$")) {
+
             throw new IllegalArgumentException(
                     "Invalid email address");
         }

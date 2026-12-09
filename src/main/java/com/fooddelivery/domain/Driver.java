@@ -1,10 +1,10 @@
 package com.fooddelivery.domain;
 
 public class Driver {
-    private Long id;
-    private String name;
-    private String phoneNumber;
-    private String vehicleType;
+    private final Long id;
+    private final String name;
+    private final String phoneNumber;
+    private final String vehicleType;
     private DriverStatus status;
     private double currentLatitude;
     private double currentLongitude;

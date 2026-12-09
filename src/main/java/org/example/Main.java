@@ -146,7 +146,7 @@ public final class Main {
         return (recipient, message) -> {
             System.out.println("[NOTIFICATION to " + recipient + "] " + message);
             if (sender != null && recipient != null
-                    && recipient.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
+                    && recipient.matches("^[^\\s@]++@[^\\s@][^\\s@.]*+\\.[^\\s@]++$")) {
                 try {
                     sender.sendNotification(recipient, message);
                 } catch (RuntimeException exception) {

@@ -2,10 +2,10 @@ package com.fooddelivery.domain;
 
 public class Manager {
 
-    private Long id;
-    private String name;
-    private String email;
-    private String password;
+    private final Long id;
+    private final String name;
+    private final String email;
+    private final String password;
 
     public Manager(Long id, String name, String email, String password) {
 
@@ -21,7 +21,7 @@ public class Manager {
 
         if (email == null || email.trim().isEmpty()
                 || !email.trim().matches(
-                "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
+                "^[^\\s@]++@[^\\s@][^\\s@.]*+\\.[^\\s@]++$")) {
             throw new IllegalArgumentException(
                     "Invalid email address");
         }

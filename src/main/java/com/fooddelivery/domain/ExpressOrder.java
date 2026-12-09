@@ -20,5 +20,7 @@ public class ExpressOrder extends Order {
     @Override
     public void validateTypeSpecificRules(DateTimeService dateTimeService)
     {
+        // Standard orders do not require additional type-specific validation.
+
     }
 }

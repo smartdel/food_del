@@ -52,10 +52,50 @@ public class DriverService
         return strategy;
     }
 
+    public Driver assignDriverToOrder(
+            Order order, List<Driver> availableDrivers) {
 
-    public Driver assignDriverToOrder(Order order, List<Driver> availableDrivers) {
+        validateOrder(order);
+
+        List<Driver> eligibleDrivers =
+                findEligibleDrivers(order, availableDrivers);
+
+        Driver selectedDriver = strategy.selectDriver(
+                Collections.unmodifiableList(eligibleDrivers),
+                order.getRestaurant());
+
+        if (selectedDriver == null) {
+            throw new IllegalStateException(
+                    "No available driver found for assignment");
+        }
+
+        if (selectedDriver.getStatus() != DriverStatus.AVAILABLE) {
+            throw new IllegalStateException(
+                    "Cannot assign a driver who is not available");
+        }
+
+        if (selectedDriver.getStatus() != DriverStatus.AVAILABLE
+                || !eligibleDrivers.contains(selectedDriver)) {
+            throw new IllegalStateException(
+                    "Selected driver is not eligible for this order");
+        }
+
+        selectedDriver.setStatus(DriverStatus.BUSY);
+
+        order.setAssignedDriver(selectedDriver);
+
+        if (notificationSubject != null) {
+            notificationSubject.notifyObservers(
+                    order, "Driver assigned");
+        }
+
+        return selectedDriver;
+    }
+    private void validateOrder(Order order) {
+
         if (order == null) {
-            throw new IllegalArgumentException("Order cannot be null");
+            throw new IllegalArgumentException(
+                    "Order cannot be null");
         }
 
         OrderStatus status = order.getOrderStatus();
@@ -65,58 +105,45 @@ public class DriverService
                 || status == OrderStatus.CANCELLED) {
 
             throw new IllegalStateException(
-                    "Cannot assign a driver to an order with status: " + status
-            );
+                    "Cannot assign a driver to an order with status: "
+                            + status);
         }
 
         if (order.getRestaurant() == null) {
-            throw new IllegalArgumentException("Order must have a restaurant");
+            throw new IllegalArgumentException(
+                    "Order must have a restaurant");
         }
+    }
+    private List<Driver> findEligibleDrivers(
+            Order order, List<Driver> availableDrivers) {
+
         List<Driver> eligibleDrivers = new ArrayList<>();
-        if (availableDrivers != null) {
-            int itemCount = order.getOrderitems() == null ? 0 : order.getOrderitems().size();
-            for (Driver candidate : availableDrivers) {
-                if (candidate == null || candidate.getStatus() != DriverStatus.AVAILABLE) {
-                    continue;
-                }
-                double distance = calculateDistance(candidate, order.getRestaurant());
-                if (candidate.canAcceptOrder(distance, itemCount)) {
-                    eligibleDrivers.add(candidate);
-                }
+
+        if (availableDrivers == null) {
+            return eligibleDrivers;
+        }
+
+        int itemCount = order.getOrderitems() == null
+                ? 0 : order.getOrderitems().size();
+
+        for (Driver candidate : availableDrivers) {
+
+            if (candidate == null
+                    || candidate.getStatus() != DriverStatus.AVAILABLE) {
+                continue;
+            }
+
+            double distance = calculateDistance(
+                    candidate, order.getRestaurant());
+
+            if (candidate.canAcceptOrder(distance, itemCount)) {
+                eligibleDrivers.add(candidate);
             }
         }
-        Driver selectedDriver = strategy.selectDriver(
-                Collections.unmodifiableList(eligibleDrivers), order.getRestaurant());
 
-
-        if (selectedDriver == null)
-        {
-            throw new IllegalStateException("No available driver found for assignment");
-        }
-
-
-        if (selectedDriver.getStatus() != DriverStatus.AVAILABLE)
-        {
-            throw new IllegalStateException("Cannot assign a driver who is not available");
-        }
-
-
-        if (selectedDriver.getStatus() != DriverStatus.AVAILABLE
-                || !eligibleDrivers.contains(selectedDriver)) {
-            throw new IllegalStateException("Selected driver is not eligible for this order");
-        }
-
-        selectedDriver.setStatus(DriverStatus.BUSY);
-
-
-        order.setAssignedDriver(selectedDriver);
-        if (notificationSubject != null)
-        {
-            notificationSubject.notifyObservers(order, "Driver assigned");
-        }
-
-        return selectedDriver;
+        return eligibleDrivers;
     }
+
 
     private double calculateDistance(Driver driver, com.fooddelivery.domain.Restaurant restaurant) {
         double lat1 = Math.toRadians(driver.getCurrentLatitude());

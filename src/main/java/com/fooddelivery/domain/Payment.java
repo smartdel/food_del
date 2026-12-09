@@ -6,12 +6,12 @@ import com.fooddelivery.service.SystemDateTimeService;
 import java.time.LocalDateTime;
 
 public class Payment {
-    private Long id;
-    private Long orderId;
-    private double amount;
-    private String paymentMethod;
+    private final Long id;
+    private final Long orderId;
+    private final double amount;
+    private final String paymentMethod;
     private PaymentStatus status;
-    private LocalDateTime timestamp;
+    private final LocalDateTime timestamp;
     public Payment(Long id, Long orderId, double amount, String paymentMethod) {
         this(id, orderId, amount, paymentMethod, new SystemDateTimeService());
     }
